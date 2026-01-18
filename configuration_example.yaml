@@ -5,7 +5,25 @@
 # INTEGRATION SETUP
 # =============================================================================
 # The integration is configured via the UI (Settings > Devices & Services)
-# However, here are examples of how to use the calendar entity once configured
+#
+# Initial Setup:
+# 1. Go to Settings > Devices & Services > Add Integration
+# 2. Search for "HiOrg Calendar"
+# 3. Enter:
+#    - Name: ORGANISATION Calendar (friendly name)
+#    - Calendar URL: https://www.hiorg-server.de/api.php?token=YOUR_TOKEN
+#    - Scan interval (seconds): 300 (default, or customize)
+# 4. Click Submit
+#
+# Reconfigure (Change URL or Interval):
+# 1. Go to Settings > Devices & Services
+# 2. Find "HiOrg Calendar" and click Configure
+# 3. Update:
+#    - Calendar URL: Change to new endpoint if needed
+#    - Scan interval (seconds): Adjust update frequency
+# 4. Click Submit (integration will reload automatically)
+#
+# Below are examples of how to use the calendar entity once configured
 
 # =============================================================================
 # CALENDAR CARD EXAMPLE
@@ -329,21 +347,36 @@ input_select:
 
 # =============================================================================
 # NOTES
+# Notes
 # =============================================================================
 
 # Configuration via UI (recommended):
+#
+# Initial Setup:
 # 1. Go to Settings > Devices & Services
 # 2. Click "Add Integration"
 # 3. Search for "HiOrg Calendar"
 # 4. Enter:
 #    - Name: ORGANISATION Calendar
 #    - URL: https://www.hiorg-server.de/api.php?token=YOUR_TOKEN
-
-# Options Configuration:
+#    - Scan interval: 300 (seconds, can be customized during setup)
+# 5. Click Submit
+#
+# Reconfigure (after setup):
 # 1. Go to Settings > Devices & Services
 # 2. Find HiOrg Calendar integration
 # 3. Click "Configure"
-# 4. Set Scan Interval (default: 300 seconds)
-
+# 4. Update any of:
+#    - Calendar URL: Change endpoint if needed
+#    - Scan interval: Adjust update frequency (60-3600+ seconds)
+# 5. Click Submit (will reload automatically)
+#
+# Scan Interval Recommendations:
+# - Fast updates: 60 seconds (1 minute) - for critical/time-sensitive events
+# - Normal: 300 seconds (5 minutes) - default, good for most use cases
+# - Slow: 600-1800 seconds (10-30 minutes) - for static calendars
+# - Very slow: 3600 seconds (1 hour) - for rarely changing calendars
+#
 # For testing with local server:
-# URL: http://localhost:8123/calendar
+# - URL: http://localhost:8080/calendar
+# - Scan interval: 60 (for faster testing iterations)

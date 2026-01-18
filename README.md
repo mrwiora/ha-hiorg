@@ -50,6 +50,7 @@ config/
 4. Enter your configuration:
    - **Name**: A friendly name for your calendar (e.g., "ORGANISATION Calendar")
    - **Calendar URL**: The REST endpoint URL of your HiOrg calendar
+   - **Scan interval (seconds)**: How often to update the calendar (default: 300 seconds = 5 minutes)
 
 Example URL format:
 ```
@@ -58,14 +59,18 @@ https://www.hiorg-server.de/api.php?token=YOUR_TOKEN&method=calendar
 
 5. Click **Submit**
 
-### Configure Scan Interval
+### Reconfigure Integration
 
-After adding the integration:
+You can change the URL and scan interval at any time:
 
 1. Go to **Settings** → **Devices & Services**
 2. Find "HiOrg Calendar" and click **Configure**
-3. Set the **Scan interval (seconds)** (default: 300 seconds = 5 minutes)
+3. Update:
+   - **Calendar URL**: Change the REST endpoint URL
+   - **Scan interval (seconds)**: Change the update frequency
 4. Click **Submit**
+
+The integration will reload with the new settings.
 
 ### Via YAML (Legacy)
 

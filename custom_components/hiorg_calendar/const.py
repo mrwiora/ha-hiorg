@@ -10,6 +10,10 @@ CONF_SCAN_INTERVAL = "scan_interval"
 DEFAULT_SCAN_INTERVAL = 300  # 5 minutes in seconds
 DEFAULT_NAME = "HiOrg Calendar"
 
+# Scan interval limits
+MIN_SCAN_INTERVAL = 60  # 1 minute in seconds
+MAX_SCAN_INTERVAL = 86400  # 24 hours in seconds
+
 # Event types
 EVENT_TYPE_TERMIN = "termin"
 EVENT_TYPE_DIENST = "dienst"

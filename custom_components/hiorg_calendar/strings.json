@@ -3,21 +3,25 @@
     "step": {
       "user": {
         "title": "Configure HiOrg Calendar",
-        "description": "Enter the URL of your HiOrg calendar endpoint",
+        "description": "Enter the URL of your HiOrg calendar endpoint and configure the update interval",
         "data": {
           "name": "Name",
-          "url": "Calendar URL"
+          "url": "Calendar URL",
+          "scan_interval": "Scan interval (seconds)"
         },
         "data_description": {
           "name": "A friendly name for this calendar (e.g., 'ORGANISATION Calendar')",
-          "url": "The REST API endpoint URL for your HiOrg calendar"
+          "url": "The REST API endpoint URL for your HiOrg calendar",
+          "scan_interval": "How often to fetch calendar updates from the server (default: 300 seconds)"
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to the HiOrg server. Please check the URL and your network connection.",
       "api_error": "The API returned an error. Please verify your endpoint URL and credentials.",
-      "unknown": "An unexpected error occurred. Please check the logs for more details."
+      "unknown": "An unexpected error occurred. Please check the logs for more details.",
+      "scan_interval_too_low": "Scan interval must be at least 60 seconds to avoid overloading the server.",
+      "scan_interval_too_high": "Scan interval cannot exceed 86400 seconds (24 hours)."
     },
     "abort": {
       "already_configured": "This calendar URL is already configured."
@@ -27,14 +31,23 @@
     "step": {
       "init": {
         "title": "HiOrg Calendar Options",
-        "description": "Configure how often the calendar should be refreshed",
+        "description": "Update the calendar URL and configure how often the calendar should be refreshed",
         "data": {
+          "url": "Calendar URL",
           "scan_interval": "Scan interval (seconds)"
         },
         "data_description": {
+          "url": "The REST API endpoint URL for your HiOrg calendar",
           "scan_interval": "How often to fetch calendar updates from the server (minimum: 60 seconds, default: 300 seconds)"
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the HiOrg server. Please check the URL and your network connection.",
+      "api_error": "The API returned an error. Please verify your endpoint URL and credentials.",
+      "unknown": "An unexpected error occurred. Please check the logs for more details.",
+      "scan_interval_too_low": "Scan interval must be at least 60 seconds to avoid overloading the server.",
+      "scan_interval_too_high": "Scan interval cannot exceed 86400 seconds (24 hours)."
     }
   },
   "entity": {
