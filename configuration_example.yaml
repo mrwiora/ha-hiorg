@@ -1,0 +1,349 @@
+# HiOrg Calendar Integration Configuration Examples
+# This file contains examples of how to use the HiOrg Calendar integration
+
+# =============================================================================
+# INTEGRATION SETUP
+# =============================================================================
+# The integration is configured via the UI (Settings > Devices & Services)
+# However, here are examples of how to use the calendar entity once configured
+
+# =============================================================================
+# CALENDAR CARD EXAMPLE
+# =============================================================================
+# Add to your Lovelace dashboard:
+
+# Basic calendar view
+type: calendar
+entities:
+  - calendar.organisation_calendar
+
+# Calendar with multiple sources (if you have multiple HiOrg calendars)
+type: calendar
+entities:
+  - calendar.organisation_calendar
+  - calendar.other_organisation_calendar
+
+# =============================================================================
+# AUTOMATION EXAMPLES
+# =============================================================================
+
+# Example 1: Notify 30 minutes before TERMIN starts
+automation:
+  - id: 'notify_termin_starting'
+    alias: "Notify Before TERMIN"
+    description: "Send notification 30 minutes before a TERMIN event"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+        offset: "-00:30:00"
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: "TERMIN Starting Soon"
+          message: >
+            {{ trigger.calendar_event.summary }} starts at
+            {{ trigger.calendar_event.start }}
+          data:
+            push:
+              sound: default
+
+# Example 2: Send daily summary of upcoming events
+automation:
+  - id: 'daily_calendar_summary'
+    alias: "Daily Calendar Summary"
+    description: "Send summary of today's events every morning"
+    trigger:
+      - platform: time
+        at: "07:00:00"
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: "Today's Schedule"
+          message: >
+            {% set events = state_attr('calendar.organisation_calendar', 'all_day') %}
+            {% if events %}
+              You have events today!
+            {% else %}
+              No events scheduled for today.
+            {% endif %}
+
+# Example 3: Turn on lights when arriving for DIENST
+automation:
+  - id: 'lights_on_for_dienst'
+    alias: "Lights On for DIENST"
+    description: "Turn on lights when arriving for duty"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+        offset: "-00:05:00"
+    condition:
+      - condition: template
+        value_template: >
+          {{ 'dienst' in trigger.calendar_event.description.lower() }}
+    action:
+      - service: light.turn_on
+        target:
+          entity_id: light.entrance
+
+# Example 4: Set reminder for events with specific contact person
+automation:
+  - id: 'notify_kontakt_events'
+    alias: "Notify KONTAKT Events"
+    description: "Alert for events with specific contact"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+        offset: "-01:00:00"
+    condition:
+      - condition: template
+        value_template: >
+          {{ 'KONTAKT' in trigger.calendar_event.description }}
+    action:
+      - service: notify.mobile_app_phone
+        data:
+          title: "Event with KONTAKT"
+          message: >
+            {{ trigger.calendar_event.summary }} starts in 1 hour
+            Contact: KONTAKT
+
+# Example 5: Create persistent notification for events today
+automation:
+  - id: 'create_event_notification'
+    alias: "Create Event Notification"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+        offset: "00:00:00"
+    action:
+      - service: persistent_notification.create
+        data:
+          title: "Event Started"
+          message: >
+            {{ trigger.calendar_event.summary }}
+            Location: {{ trigger.calendar_event.location }}
+          notification_id: current_event
+
+# =============================================================================
+# SENSOR EXAMPLES
+# =============================================================================
+
+# Example 1: Next event sensor
+sensor:
+  - platform: template
+    sensors:
+      next_event_name:
+        friendly_name: "Next Event"
+        value_template: >
+          {{ state_attr('calendar.organisation_calendar', 'message') }}
+
+      next_event_time:
+        friendly_name: "Next Event Time"
+        value_template: >
+          {{ state_attr('calendar.organisation_calendar', 'start_time') }}
+        device_class: timestamp
+
+# Example 2: Count today's events
+  - platform: template
+    sensors:
+      events_today_count:
+        friendly_name: "Events Today"
+        value_template: >
+          {% set ns = namespace(count=0) %}
+          {% set today = now().date() %}
+          {# Note: This is a simplified example #}
+          {{ ns.count }}
+        unit_of_measurement: "events"
+
+# Example 3: Check if event is happening now
+binary_sensor:
+  - platform: template
+    sensors:
+      event_in_progress:
+        friendly_name: "Event In Progress"
+        value_template: >
+          {{ is_state('calendar.organisation_calendar', 'on') }}
+        device_class: occupancy
+
+# =============================================================================
+# SCRIPT EXAMPLES
+# =============================================================================
+
+# Example 1: Check calendar and announce
+script:
+  announce_next_event:
+    alias: "Announce Next Event"
+    sequence:
+      - service: tts.google_translate_say
+        data:
+          entity_id: media_player.speaker
+          message: >
+            The next event is {{ state_attr('calendar.organisation_calendar', 'message') }}
+
+# Example 2: Prepare for event
+script:
+  prepare_for_event:
+    alias: "Prepare for Event"
+    sequence:
+      - service: light.turn_on
+        target:
+          entity_id: light.living_room
+      - service: climate.set_temperature
+        target:
+          entity_id: climate.thermostat
+        data:
+          temperature: 21
+      - service: notify.mobile_app_phone
+        data:
+          title: "Preparation Complete"
+          message: "Ready for your event"
+
+# =============================================================================
+# LOVELACE CARD EXAMPLES
+# =============================================================================
+
+# Example 1: Entities card showing next event
+type: entities
+title: Next Event
+entities:
+  - entity: calendar.organisation_calendar
+    name: Calendar
+  - type: attribute
+    entity: calendar.organisation_calendar
+    attribute: message
+    name: Event Name
+  - type: attribute
+    entity: calendar.organisation_calendar
+    attribute: start_time
+    name: Start Time
+
+# Example 2: Markdown card with event details
+type: markdown
+title: Upcoming TERMIN
+content: >
+  **Next Event:** {{ state_attr('calendar.organisation_calendar', 'message') }}
+
+  **Time:** {{ state_attr('calendar.organisation_calendar', 'start_time') |
+  timestamp_custom('%H:%M %d.%m.%Y') }}
+
+# Example 3: Conditional card - show only when event is active
+type: conditional
+conditions:
+  - entity: calendar.organisation_calendar
+    state: "on"
+card:
+  type: markdown
+  content: >
+    ## Event In Progress
+
+    {{ state_attr('calendar.organisation_calendar', 'message') }}
+
+# =============================================================================
+# ADVANCED AUTOMATION EXAMPLES
+# =============================================================================
+
+# Example 1: Integration with Google Travel Time
+automation:
+  - id: 'travel_time_reminder'
+    alias: "Travel Time Reminder"
+    description: "Notify based on travel time to event location"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+        offset: "-02:00:00"
+    action:
+      # Update travel time sensor first
+      - service: homeassistant.update_entity
+        target:
+          entity_id: sensor.travel_time_to_organisation
+      - delay: '00:00:10'
+      # Send notification with travel time
+      - service: notify.mobile_app_phone
+        data:
+          title: "Time to Leave Soon"
+          message: >
+            {{ trigger.calendar_event.summary }} starts in 2 hours.
+            Travel time: {{ states('sensor.travel_time_to_organisation') }} minutes
+
+# Example 2: Log all calendar events to file
+automation:
+  - id: 'log_calendar_events'
+    alias: "Log Calendar Events"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+    action:
+      - service: notify.file_log
+        data:
+          message: >
+            Event Started: {{ trigger.calendar_event.summary }}
+            Time: {{ now() }}
+            Location: {{ trigger.calendar_event.location }}
+            Description: {{ trigger.calendar_event.description }}
+
+# Example 3: Sync with other calendar systems
+automation:
+  - id: 'sync_to_google_calendar'
+    alias: "Sync to Google Calendar"
+    description: "Create events in Google Calendar"
+    trigger:
+      - platform: calendar
+        entity_id: calendar.organisation_calendar
+        event: start
+        offset: "-24:00:00"
+    action:
+      - service: calendar.create_event
+        target:
+          entity_id: calendar.google
+        data:
+          summary: "{{ trigger.calendar_event.summary }}"
+          description: "{{ trigger.calendar_event.description }}"
+          start_date_time: "{{ trigger.calendar_event.start }}"
+          end_date_time: "{{ trigger.calendar_event.end }}"
+
+# =============================================================================
+# INPUT HELPERS (for advanced use)
+# =============================================================================
+
+# Toggle to enable/disable event notifications
+input_boolean:
+  calendar_notifications:
+    name: "Enable Calendar Notifications"
+    icon: mdi:bell
+
+# Select notification lead time
+input_select:
+  notification_lead_time:
+    name: "Notification Lead Time"
+    options:
+      - "15 minutes"
+      - "30 minutes"
+      - "1 hour"
+      - "2 hours"
+    initial: "30 minutes"
+
+# =============================================================================
+# NOTES
+# =============================================================================
+
+# Configuration via UI (recommended):
+# 1. Go to Settings > Devices & Services
+# 2. Click "Add Integration"
+# 3. Search for "HiOrg Calendar"
+# 4. Enter:
+#    - Name: ORGANISATION Calendar
+#    - URL: https://www.hiorg-server.de/api.php?token=YOUR_TOKEN
+
+# Options Configuration:
+# 1. Go to Settings > Devices & Services
+# 2. Find HiOrg Calendar integration
+# 3. Click "Configure"
+# 4. Set Scan Interval (default: 300 seconds)
+
+# For testing with local server:
+# URL: http://localhost:8123/calendar

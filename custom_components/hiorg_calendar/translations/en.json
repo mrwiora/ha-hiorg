@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure HiOrg Calendar",
+        "description": "Enter the URL of your HiOrg calendar endpoint",
+        "data": {
+          "name": "Name",
+          "url": "Calendar URL"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the HiOrg server",
+      "api_error": "API returned an error",
+      "unknown": "Unexpected error occurred"
+    },
+    "abort": {
+      "already_configured": "This calendar is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HiOrg Calendar Options",
+        "description": "Configure update interval",
+        "data": {
+          "scan_interval": "Scan interval (seconds)"
+        }
+      }
+    }
+  }
+}

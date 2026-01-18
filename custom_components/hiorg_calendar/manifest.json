@@ -1,0 +1,11 @@
+{
+  "domain": "hiorg_calendar",
+  "name": "HiOrg Calendar",
+  "codeowners": ["@mrw"],
+  "config_flow": true,
+  "documentation": "https://github.com/mrw/ha-hiorg",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/mrw/ha-hiorg/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

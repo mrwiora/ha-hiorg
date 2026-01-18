@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure HiOrg Calendar",
+        "description": "Enter the URL of your HiOrg calendar endpoint",
+        "data": {
+          "name": "Name",
+          "url": "Calendar URL"
+        },
+        "data_description": {
+          "name": "A friendly name for this calendar (e.g., 'ORGANISATION Calendar')",
+          "url": "The REST API endpoint URL for your HiOrg calendar"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the HiOrg server. Please check the URL and your network connection.",
+      "api_error": "The API returned an error. Please verify your endpoint URL and credentials.",
+      "unknown": "An unexpected error occurred. Please check the logs for more details."
+    },
+    "abort": {
+      "already_configured": "This calendar URL is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HiOrg Calendar Options",
+        "description": "Configure how often the calendar should be refreshed",
+        "data": {
+          "scan_interval": "Scan interval (seconds)"
+        },
+        "data_description": {
+          "scan_interval": "How often to fetch calendar updates from the server (minimum: 60 seconds, default: 300 seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "calendar": {
+      "organisation_calendar": {
+        "name": "Calendar"
+      }
+    }
+  }
+}
