@@ -241,9 +241,9 @@ The sensors switch exactly at those times (not on the next poll). Back-to-back
 bookings keep them on. Attributes: `next_event`, `next_start`, `next_end`,
 `next_heating_start`, `current_event`, `current_start`, `current_end`, `upcoming`.
 
-Drive your thermostats from the `_heating` sensor: comfort temperature on `on`,
-default temperature on `off`. A ready-made automation is in
-`configuration_example.yaml`.
+Drive your thermostats from the `_heating` sensor: on `on` set one target
+temperature, on `off` put the thermostat back into its automatic (schedule)
+mode. A ready-made automation is in `configuration_example.yaml`.
 
 If an appointment in the main calendar has the same name and an overlapping time
 as a reservation, its description gets a `Rooms: ...` line.

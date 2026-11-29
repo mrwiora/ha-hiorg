@@ -396,6 +396,17 @@ input_select:
 #      binary_sensor.buro_og_heating
 #
 # One automation handles all rooms. Replace the climate entity IDs with yours.
+#
+# - Heating sensor turns on  -> thermostat is set to `target_temp`
+# - Heating sensor turns off -> thermostat goes back to its own automatic
+#                               mode (its weekly schedule)
+#
+# `return_mode` must be one of the thermostat's `hvac_modes`. Check under
+# Developer Tools > States > climate.<room>. Most thermostats call their
+# schedule mode "auto", so that is the default.
+#
+# On a Home Assistant restart every room is re-applied: rooms whose booking
+# ended while HA was down are returned to the automatic mode.
 
 automation:
   - alias: "HiOrg: heat reserved rooms"
@@ -410,8 +421,8 @@ automation:
       - platform: homeassistant   # re-apply after a restart
         event: start
     variables:
-      comfort_temp: 21
-      default_temp: 16
+      target_temp: 21
+      return_mode: auto
       rooms:
         binary_sensor.lehrsaal_eg_heating: climate.lehrsaal_eg
         binary_sensor.jugendraum_og_heating: climate.jugendraum_og
@@ -421,9 +432,19 @@ automation:
           for_each: >
             {{ [trigger.entity_id] if trigger.platform == 'state' else rooms.keys() | list }}
           sequence:
-            - service: climate.set_temperature
-              target:
-                entity_id: "{{ rooms[repeat.item] }}"
-              data:
-                temperature: >
-                  {{ comfort_temp if is_state(repeat.item, 'on') else default_temp }}
+            - if:
+                - condition: template
+                  value_template: "{{ is_state(repeat.item, 'on') }}"
+              then:
+                - service: climate.set_temperature
+                  target:
+                    entity_id: "{{ rooms[repeat.item] }}"
+                  data:
+                    hvac_mode: heat
+                    temperature: "{{ target_temp }}"
+              else:
+                - service: climate.set_hvac_mode
+                  target:
+                    entity_id: "{{ rooms[repeat.item] }}"
+                  data:
+                    hvac_mode: "{{ return_mode }}"
