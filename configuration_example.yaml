@@ -380,3 +380,50 @@ input_select:
 # For testing with local server:
 # - URL: http://localhost:8080/calendar
 # - Scan interval: 60 (for faster testing iterations)
+
+# =============================================================================
+# ROOM RESERVATIONS (HiOrg "material") -> HEATING
+# =============================================================================
+# Settings > Devices & Services > HiOrg Calendar > Configure:
+#   - Room reservation URL: https://www.hiorg-server.de/kalender_abo.php?ov=YOUR_OV&code=YOUR_CODE
+#   - Rooms:                Lehrsaal EG, Jugendraum OG, Büro OG
+#   - Heating lead time:    120 (minutes)
+#
+# Per room this creates (not shown in the calendar):
+#   binary_sensor.<room>_reserved  on while the room is booked
+#   binary_sensor.<room>_heating   on from 120 min before a booking until it ends
+# e.g. binary_sensor.lehrsaal_eg_heating, binary_sensor.jugendraum_og_heating,
+#      binary_sensor.buro_og_heating
+#
+# One automation handles all rooms. Replace the climate entity IDs with yours.
+
+automation:
+  - alias: "HiOrg: heat reserved rooms"
+    mode: queued
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.lehrsaal_eg_heating
+          - binary_sensor.jugendraum_og_heating
+          - binary_sensor.buro_og_heating
+        to: ["on", "off"]
+      - platform: homeassistant   # re-apply after a restart
+        event: start
+    variables:
+      comfort_temp: 21
+      default_temp: 16
+      rooms:
+        binary_sensor.lehrsaal_eg_heating: climate.lehrsaal_eg
+        binary_sensor.jugendraum_og_heating: climate.jugendraum_og
+        binary_sensor.buro_og_heating: climate.buro_og
+    action:
+      - repeat:
+          for_each: >
+            {{ [trigger.entity_id] if trigger.platform == 'state' else rooms.keys() | list }}
+          sequence:
+            - service: climate.set_temperature
+              target:
+                entity_id: "{{ rooms[repeat.item] }}"
+              data:
+                temperature: >
+                  {{ comfort_temp if is_state(repeat.item, 'on') else default_temp }}

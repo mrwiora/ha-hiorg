@@ -7,12 +7,18 @@
         "data": {
           "name": "Name",
           "url": "Calendar URL",
-          "scan_interval": "Scan interval (seconds)"
+          "scan_interval": "Scan interval (seconds)",
+          "material_url": "Room reservation URL (optional)",
+          "rooms": "Rooms",
+          "preheat_minutes": "Heating lead time (minutes)"
         },
         "data_description": {
           "name": "A friendly name for this calendar (e.g., 'ORGANISATION Calendar')",
           "url": "The REST API endpoint URL for your HiOrg calendar",
-          "scan_interval": "How often to fetch calendar updates from the server (default: 300 seconds)"
+          "scan_interval": "How often to fetch calendar updates from the server (default: 300 seconds)",
+          "material_url": "HiOrg material feed (kalender_abo.php ... JSON). Leave empty to disable room sensors.",
+          "rooms": "Comma separated material names exactly as in HiOrg, e.g. 'Lehrsaal EG, Jugendraum OG, Büro OG'",
+          "preheat_minutes": "The '<room> Heating' sensor turns on this many minutes before a reservation starts (default: 120)"
         }
       }
     },
@@ -21,7 +27,8 @@
       "api_error": "The API returned an error. Please verify your endpoint URL and credentials.",
       "unknown": "An unexpected error occurred. Please check the logs for more details.",
       "scan_interval_too_low": "Scan interval must be at least 60 seconds to avoid overloading the server.",
-      "scan_interval_too_high": "Scan interval cannot exceed 86400 seconds (24 hours)."
+      "scan_interval_too_high": "Scan interval cannot exceed 86400 seconds (24 hours).",
+      "no_rooms": "Enter at least one room when a room reservation URL is set."
     },
     "abort": {
       "already_configured": "This calendar URL is already configured."
@@ -34,11 +41,17 @@
         "description": "Update the calendar URL and configure how often the calendar should be refreshed",
         "data": {
           "url": "Calendar URL",
-          "scan_interval": "Scan interval (seconds)"
+          "scan_interval": "Scan interval (seconds)",
+          "material_url": "Room reservation URL (optional)",
+          "rooms": "Rooms",
+          "preheat_minutes": "Heating lead time (minutes)"
         },
         "data_description": {
           "url": "The REST API endpoint URL for your HiOrg calendar",
-          "scan_interval": "How often to fetch calendar updates from the server (minimum: 60 seconds, default: 300 seconds)"
+          "scan_interval": "How often to fetch calendar updates from the server (minimum: 60 seconds, default: 300 seconds)",
+          "material_url": "HiOrg material feed (kalender_abo.php ... JSON). Leave empty to disable room sensors.",
+          "rooms": "Comma separated material names exactly as in HiOrg, e.g. 'Lehrsaal EG, Jugendraum OG, Büro OG'",
+          "preheat_minutes": "The '<room> Heating' sensor turns on this many minutes before a reservation starts (default: 120)"
         }
       }
     },
@@ -47,7 +60,8 @@
       "api_error": "The API returned an error. Please verify your endpoint URL and credentials.",
       "unknown": "An unexpected error occurred. Please check the logs for more details.",
       "scan_interval_too_low": "Scan interval must be at least 60 seconds to avoid overloading the server.",
-      "scan_interval_too_high": "Scan interval cannot exceed 86400 seconds (24 hours)."
+      "scan_interval_too_high": "Scan interval cannot exceed 86400 seconds (24 hours).",
+      "no_rooms": "Enter at least one room when a room reservation URL is set."
     }
   },
   "entity": {

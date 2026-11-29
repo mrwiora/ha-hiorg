@@ -10,6 +10,7 @@ A custom Home Assistant integration that fetches calendar entries from HiOrg-Ser
 - 📍 Includes location, contact, meeting points, and notes
 - 👥 Personnel tracking for service events ("dienst")
 - 🔄 Automatic refresh with configurable intervals
+- 🌡️ Room reservation sensors (HiOrg material) for pre-heating rooms
 
 ## Installation
 
@@ -220,6 +221,32 @@ The HiOrg API should return JSON in the following format:
   ]
 }
 ```
+
+### Room Reservations (Heating)
+
+HiOrg books rooms as **material**, not as appointments, and serves them from a
+separate feed (`kalender_abo.php?ov=...&code=...`, JSON). Add that URL under
+**Configure** → *Room reservation URL*, list the rooms (comma separated, exactly
+as named in HiOrg) and set the *Heating lead time* (default 120 minutes).
+
+For every room the integration creates a device with two binary sensors. They
+are **not** shown on the calendar:
+
+| Entity | On when |
+|---|---|
+| `binary_sensor.<room>_reserved` | the room is booked |
+| `binary_sensor.<room>_heating` | from *lead time* before a booking until it ends |
+
+The sensors switch exactly at those times (not on the next poll). Back-to-back
+bookings keep them on. Attributes: `next_event`, `next_start`, `next_end`,
+`next_heating_start`, `current_event`, `current_start`, `current_end`, `upcoming`.
+
+Drive your thermostats from the `_heating` sensor: comfort temperature on `on`,
+default temperature on `off`. A ready-made automation is in
+`configuration_example.yaml`.
+
+If an appointment in the main calendar has the same name and an overlapping time
+as a reservation, its description gets a `Rooms: ...` line.
 
 ### Event Types
 
